@@ -6,7 +6,7 @@ A local-first Spotify companion for synchronized lyrics, Discord Rich Presence, 
 
 **[⬇️ Download the latest Verazii installer](https://github.com/verazytsu/Verazii/releases/latest)**
 
-Open the latest release and download the Windows `.exe` installer under **Assets**. This is the recommended download for users; GitHub Actions build artifacts are temporary and are not the public download.
+Open the latest release and download the Windows installer under **Assets**.
 
 ### Install
 
@@ -20,6 +20,22 @@ Open the latest release and download the Windows `.exe` installer under **Assets
 - Windows 10 or Windows 11 (64-bit).
 - Spotify desktop application.
 - Discord desktop application for Discord Rich Presence.
+
+## Set up Discord Rich Presence
+
+Verazii needs a Discord Application ID to publish Rich Presence through your Discord account. You can create your own free application in the Discord Developer Portal:
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and sign in with your Discord account.
+2. Click **New Application**, give it a name (for example, `Verazii Presence`), agree to the terms, and create it.
+3. Select the application you just created.
+4. On the **General Information** page, find **Application ID** and click **Copy**. This is the ID Verazii needs.
+5. Open Verazii and go to **Discord** settings.
+6. Paste the Application ID into the **Discord Application ID** field and save/apply the setting.
+7. Make sure the Discord desktop app is running, then start or resume Spotify playback.
+
+**Important:** Copy the **Application ID**, not the Public Key, Client Secret, or Client ID from another service. Never share your Client Secret or Discord account token. Verazii only needs the Application ID for this setup.
+
+If presence does not appear, confirm that Discord's desktop app is open, the ID was copied correctly, and the Rich Presence setting is enabled in Verazii. It can take a short moment for the activity to appear.
 
 ## Features
 
