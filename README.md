@@ -18,8 +18,18 @@ Open the latest release and download the Windows installer under **Assets**.
 ### Requirements
 
 - Windows 10 or Windows 11 (64-bit).
-- Spotify desktop application.
+- Spotify desktop application installed directly from Spotify's website (not the Microsoft Store version; see [Troubleshooting](#troubleshooting)).
 - Discord desktop application for Discord Rich Presence.
+
+## ⚠️ Important: Spicetify and Spotify accounts
+
+Verazii's current Spotify customization features use **Spicetify**, which modifies parts of the Spotify desktop client.
+
+**If you have a Spotify Premium subscription, the conservative recommendation is not to run Spicetify on the Spotify account you use for Premium. Use a separate/alternative Spotify account with Verazii's Spicetify features instead.** This is a precaution, not a claim that Spotify will definitely restrict an account; using a separate account does not guarantee zero risk.
+
+Spicetify extensions can add useful client-side features and customizations, but they **do not provide a Spotify Premium subscription or legitimately unlock paid Premium benefits**. Your account's subscription still determines which Spotify features are available.
+
+A future Verazii version is planned for Premium users that will provide the relevant Verazii features **without requiring Spicetify**.
 
 ## Set up Discord Rich Presence
 
@@ -54,9 +64,22 @@ Verazii includes a guided setup for Spicetify. The setup uses the official Spice
 
 ## Troubleshooting
 
+### Spicetify cannot find Spotify or setup fails
+
+**Use the standard Spotify desktop installer downloaded directly from Spotify's website. The Microsoft Store version is not supported by the current Verazii/Spicetify setup.**
+
+1. If you installed Spotify from the Microsoft Store, uninstall that version first.
+2. Open Spotify's [official Windows download page](https://www.spotify.com/us/download/windows/).
+3. On that page, choose **Download directly from Spotify** (not the Microsoft Store option) and run the downloaded installer.
+4. Open Spotify, sign in, and let it finish starting up. Then close Spotify and retry the guided setup in Verazii.
+
+See the [Spicetify FAQ](https://spicetify.app/docs/faq) for its guidance on identifying and replacing the Microsoft Store version.
+
+### Other common issues
+
 - If Spotify or Discord is not detected, make sure their desktop applications are installed and running.
 - If Rich Presence does not appear, check the Discord Application ID in Verazii's Discord settings and confirm Discord is running.
-- If Spicetify setup fails, close Spotify and retry the setup from Verazii's Spotify Tools section.
+- If Spicetify setup fails, close Spotify completely and retry the setup from Verazii's Spotify Tools section.
 
 ## Credits
 
