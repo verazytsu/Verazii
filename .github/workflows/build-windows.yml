@@ -1,0 +1,70 @@
+name: Build Verazii for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Verify project files
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "package.json")) {
+            throw "Verazii source is not in this repository yet: package.json is missing. Upload the application source before running this build."
+          }
+          $package = Get-Content "package.json" -Raw | ConvertFrom-Json
+          if (-not $package.scripts.dist) {
+            throw "package.json must define a 'dist' script that builds the Windows installer."
+          }
+          if (-not (Test-Path "package-lock.json")) {
+            throw "package-lock.json is missing. Generate and commit it with npm install before building."
+          }
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Windows installer
+        run: npm run dist
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem "dist" -Filter "*.exe" -File
+          if (-not $files) {
+            throw "No .exe installer was generated in dist/."
+          }
+          foreach ($file in $files) {
+            $hash = Get-FileHash $file.FullName -Algorithm SHA256
+            "$($hash.Hash)  $($file.Name)" |
+              Out-File "dist/SHA256SUMS.txt" -Append -Encoding utf8
+          }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Verazii-Windows-Installer
+          path: |
+            dist/*.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
