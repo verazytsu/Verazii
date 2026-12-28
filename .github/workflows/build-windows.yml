@@ -1,70 +1,45 @@
-name: Build Verazii for Windows
+name: Build Verazii Windows installer
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-    tags:
-      - "v*"
+    tags: ["v*"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    name: Build Windows installer
     runs-on: windows-latest
-
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Verify project files
+      - uses: actions/checkout@v4
+      - name: Reassemble source archive
         shell: pwsh
         run: |
-          if (-not (Test-Path "package.json")) {
-            throw "Verazii source is not in this repository yet: package.json is missing. Upload the application source before running this build."
-          }
-          $package = Get-Content "package.json" -Raw | ConvertFrom-Json
-          if (-not $package.scripts.dist) {
-            throw "package.json must define a 'dist' script that builds the Windows installer."
-          }
-          if (-not (Test-Path "package-lock.json")) {
-            throw "package-lock.json is missing. Generate and commit it with npm install before building."
-          }
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+          $encoded = Get-Content -Raw "source-archive/Verazii_0.4.0.zip.b64"
+          $bytes = [Convert]::FromBase64String(($encoded -replace '\s',''))
+          [IO.File]::WriteAllBytes("$PWD/Verazii_0.4.0.zip", $bytes)
+          Expand-Archive -LiteralPath "$PWD/Verazii_0.4.0.zip" -DestinationPath "$env:RUNNER_TEMP/verazii" -Force
+          $project = Get-ChildItem "$env:RUNNER_TEMP/verazii" -Directory | Select-Object -First 1
+          "PROJECT_DIR=$($project.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build Windows installer
-        run: npm run dist
-
-      - name: Generate SHA-256 checksums
+          node-version: 22
+      - name: Install and build
         shell: pwsh
         run: |
-          $files = Get-ChildItem "dist" -Filter "*.exe" -File
-          if (-not $files) {
-            throw "No .exe installer was generated in dist/."
-          }
-          foreach ($file in $files) {
-            $hash = Get-FileHash $file.FullName -Algorithm SHA256
-            "$($hash.Hash)  $($file.Name)" |
-              Out-File "dist/SHA256SUMS.txt" -Append -Encoding utf8
-          }
-
-      - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+          Set-Location $env:PROJECT_DIR
+          npm install
+          npm run dist
+      - uses: actions/upload-artifact@v4
         with:
           name: Verazii-Windows-Installer
-          path: |
-            dist/*.exe
-            dist/SHA256SUMS.txt
+          path: ${{ env.PROJECT_DIR }}/dist/Verazii-Setup-*.exe
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+      - name: Attach installer to tagged release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.PROJECT_DIR }}/dist/Verazii-Setup-*.exe
+          generate_release_notes: true
