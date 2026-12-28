@@ -13,14 +13,22 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Reassemble source archive
+      - name: Prepare Verazii source
         shell: pwsh
         run: |
-          $encoded = Get-Content -Raw "source-archive/Verazii_0.4.0.zip.b64"
-          $bytes = [Convert]::FromBase64String(($encoded -replace '\s',''))
-          [IO.File]::WriteAllBytes("$PWD/Verazii_0.4.0.zip", $bytes)
-          Expand-Archive -LiteralPath "$PWD/Verazii_0.4.0.zip" -DestinationPath "$env:RUNNER_TEMP/verazii" -Force
-          $project = Get-ChildItem "$env:RUNNER_TEMP/verazii" -Directory | Select-Object -First 1
+          if (Test-Path "Verazii_0.4.0_Windows_Source.zip") {
+            $archive = "$PWD/Verazii_0.4.0_Windows_Source.zip"
+          } elseif (Test-Path "source-archive/Verazii_0.4.0.zip.b64") {
+            $encoded = Get-Content -Raw "source-archive/Verazii_0.4.0.zip.b64"
+            $bytes = [Convert]::FromBase64String(($encoded -replace '\s',''))
+            $archive = "$PWD/Verazii_0.4.0.zip"
+            [IO.File]::WriteAllBytes($archive, $bytes)
+          } else {
+            throw "Upload Verazii_0.4.0_Windows_Source.zip to the repository root."
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath "$env:RUNNER_TEMP/verazii" -Force
+          $project = Get-ChildItem "$env:RUNNER_TEMP/verazii" -Directory | Where-Object { Test-Path (Join-Path $_.FullName "package.json") } | Select-Object -First 1
+          if (!$project) { throw "The ZIP did not contain a project package.json." }
           "PROJECT_DIR=$($project.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
       - uses: actions/setup-node@v4
         with:
