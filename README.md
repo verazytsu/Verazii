@@ -8,7 +8,7 @@ A local-first Spotify companion for synchronized lyrics, Discord Rich Presence, 
 
 Open the latest release and download the Windows installer under **Assets**.
 
-> **Current version: 0.4.1.** Use **Verazii 0.4.1** rather than **0.4.0**. Version **0.4.0** is an older release and remains available on the [Releases page](https://github.com/verazytsu/Verazii/releases) if you need it.
+> **Current version: 0.4.2.** Version **0.4.2** is the newest build and is recommended over **0.4.1** and **0.4.0**. Older builds remain available on the [Releases page](https://github.com/verazytsu/Verazii/releases).
 
 ### Install
 
